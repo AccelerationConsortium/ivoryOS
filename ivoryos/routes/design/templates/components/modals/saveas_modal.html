@@ -24,6 +24,13 @@
                                   placeholder="Describe your workflow here.">{{ script.description }}</textarea>
                         <div class="form-text text-end">Max 250 characters</div>
                     </div>
+                    <div class="mb-3">
+                        <label for="saveas_tags" class="form-label">Tags</label>
+                        <input class="form-control" type="text" name="tags" id="saveas_tags"
+                               value="{{ workflow_tags(script.name)|join(', ') }}"
+                               placeholder="e.g. calibration, test" aria-describedby="saveas_tags_help">
+                        <div class="form-text" id="saveas_tags_help">Separate tags with commas.</div>
+                    </div>
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" name="register_workflow" id="register_workflow">
                         <label class="input-group-label" for="register_workflow">Register this workflow</label>

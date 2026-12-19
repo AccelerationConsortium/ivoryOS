@@ -34,6 +34,52 @@
                 </ul>
             </div>
 
+            <!-- Tag Filter Dropdown -->
+            {% set shown_count = tag_filter.show|length %}
+            {% set hidden_tag_count = tag_filter.hide|length %}
+            <div class="dropdown">
+                <button class="btn btn-outline-teal dropdown-toggle rounded-pill px-3 {{ 'active' if shown_count or hidden_tag_count }}" type="button"
+                    id="tagFilterDropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" style="font-weight: 500;">
+                    <i class="bi bi-tags me-1"></i>
+                    Tags:
+                    {% if shown_count == 1 %}{{ tag_filter.show[0].name }}{% elif shown_count %}{{ shown_count }} shown{% endif %}{% if shown_count and hidden_tag_count %},{% endif %}
+                    {% if hidden_tag_count %}{{ hidden_tag_count }} hidden{% endif %}
+                    {% if not shown_count and not hidden_tag_count %}All{% endif %}
+                </button>
+                <div class="dropdown-menu tag-filter-menu p-0" aria-labelledby="tagFilterDropdown">
+                    {% if tag_filter.tags %}
+                    <div class="tag-filter-head">Show only the workflows with a tag, or hide them</div>
+                    <ul class="list-unstyled mb-0 tag-filter-list">
+                        {% for tag in tag_filter.tags %}
+                        <li class="tag-filter-row">
+                            <span class="tag-chip tag-c{{ tag.colour }}">{{ tag.name }}</span>
+                            <span class="tag-filter-count" title="{{ tag.count }} workflow{{ 's' if tag.count != 1 }}">{{ tag.count }}</span>
+                            <span class="tag-filter-actions">
+                                <a class="tag-filter-btn {{ 'is-on' if tag.state == 'show' }}" href="{{ tag.show_url }}"
+                                   title="{{ 'Stop showing only' if tag.state == 'show' else 'Show only' }} workflows tagged {{ tag.name }}">
+                                    <i class="bi bi-funnel{{ '-fill' if tag.state == 'show' }}"></i> Only
+                                </a>
+                                <a class="tag-filter-btn tag-filter-hide {{ 'is-on' if tag.state == 'hide' }}" href="{{ tag.hide_url }}"
+                                   title="{{ 'Show again' if tag.state == 'hide' else 'Hide' }} workflows tagged {{ tag.name }}">
+                                    <i class="bi bi-eye-slash{{ '-fill' if tag.state == 'hide' }}"></i> Hide
+                                </a>
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% if shown_count or hidden_tag_count %}
+                    <div class="tag-filter-foot">
+                        <a href="{{ tag_filter.clear_url }}"><i class="bi bi-x-circle me-1"></i>Clear tag filter</a>
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <div class="tag-filter-empty">
+                        No tags yet. Tag a workflow with the <i class="bi bi-tag"></i> button beside its name.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
             <!-- Page Size Selector -->
             <div class="dropdown">
                 <button class="btn btn-outline-teal dropdown-toggle rounded-pill px-3" type="button" id="pageSizeDropdown" data-bs-toggle="dropdown"
@@ -67,6 +113,29 @@
             </div>
         </form>
     </div>
+
+    <!-- ACTIVE TAG FILTER: remembered between visits, so it is always spelled out -->
+    {% if tag_filter.show or tag_filter.hide %}
+    <div class="tag-filter-summary mb-3" id="tagFilterSummary">
+        {% if tag_filter.show %}
+        <span class="tag-filter-label">Showing workflows tagged</span>
+        {% for tag in tag_filter.show %}
+        {% if not loop.first %}<span class="tag-filter-label">or</span>{% endif %}
+        <span class="tag-chip tag-c{{ tag.colour }}">{{ tag.name }}<a class="tag-chip-remove" href="{{ tag.remove_url }}"
+            title="Stop showing only workflows tagged {{ tag.name }}" aria-label="Stop showing only workflows tagged {{ tag.name }}"><i class="bi bi-x"></i></a></span>
+        {% endfor %}
+        {% endif %}
+        {% if tag_filter.hide %}
+        <span class="tag-filter-label {{ 'ms-2' if tag_filter.show }}">Hiding</span>
+        {% for tag in tag_filter.hide %}
+        <span class="tag-chip tag-c{{ tag.colour }} is-hidden"><i class="bi bi-eye-slash"></i>{{ tag.name }}<a class="tag-chip-remove" href="{{ tag.remove_url }}"
+            title="Show workflows tagged {{ tag.name }} again" aria-label="Show workflows tagged {{ tag.name }} again"><i class="bi bi-x"></i></a></span>
+        {% endfor %}
+        <span class="tag-filter-label">· {{ tag_filter.hidden_count }} workflow{{ 's' if tag_filter.hidden_count != 1 }} hidden</span>
+        {% endif %}
+        <a class="tag-filter-clear" href="{{ tag_filter.clear_url }}">Clear tag filter</a>
+    </div>
+    {% endif %}
 
     <!-- TABLE CARD -->
     <div class="card border border-teal-light mb-4 shadow-sm" style="border-radius: 8px;">
@@ -123,13 +192,16 @@
                     </thead>
                     <tbody>
                         {% for script in scripts %}
+                        {% set can_change = current_user.get_id() == 'admin' or current_user.get_id() == script.author %}
+                        {% set tags = row_tags.get(script.name, []) %}
                         <tr>
                             <td class="ps-3">
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="d-flex align-items-center justify-content-center rounded bg-teal-subtle text-teal p-2">
                                         <i class="bi bi-file-earmark-code-fill"></i>
                                     </span>
-                                    <div>
+                                    <div class="workflow-name-cell">
+                                        <div class="workflow-name-line">
                                         <a href="{{ url_for('library.workflow_script', script_name=script.name) }}" title="{{ script.name }}" style="font-weight: 600; color: #2c3e50; text-decoration: none;" class="workflow-title-link">
                                             {{ script.name }}
                                         </a>
@@ -142,6 +214,24 @@
                                                   role="img"
                                                   aria-label="{{ flagged.count }} step{{ 's' if flagged.count != 1 }} no longer match the current deck"
                                                   title="{{ flagged.count }} step{{ 's' if flagged.count != 1 }} no longer match the current deck&#10;{% for line in flagged.detail %}{{ line }}&#10;{% endfor %}"></span>
+                                        {% endif %}
+                                        {% if can_change %}
+                                        <button type="button" class="tag-edit-btn"
+                                                data-tags-url="{{ url_for('library.workflow_script_tags', script_name=script.name) }}"
+                                                data-workflow="{{ script.name }}"
+                                                data-tags='{{ tags|map(attribute="name")|list|tojson }}'
+                                                title="{{ 'Edit tags' if tags else 'Add a tag' }}"
+                                                aria-label="{{ 'Edit the tags of' if tags else 'Add a tag to' }} {{ script.name }}">
+                                            <i class="bi bi-tag"></i>
+                                        </button>
+                                        {% endif %}
+                                        </div>
+                                        {% if tags %}
+                                        <div class="workflow-tags">
+                                            {% for tag in tags %}
+                                            <a class="tag-chip tag-c{{ tag.colour }}" href="{{ tag.url }}" title="Show only workflows tagged {{ tag.name }}">{{ tag.name }}</a>
+                                            {% endfor %}
+                                        </div>
                                         {% endif %}
                                     </div>
                                 </div>
@@ -232,5 +322,38 @@
 
 </div>
 
+<!-- TAG EDITOR: opened by the tag button beside a workflow's name -->
+<div class="modal fade" id="tagsModal" tabindex="-1" aria-labelledby="tagsModalTitle" aria-hidden="true"
+     data-library-tags='{{ tag_filter.tags|map(attribute="name")|list|tojson }}'>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="tagsModalTitle">
+                    <i class="bi bi-tags me-1"></i>Tags of <span id="tagsModalWorkflow" class="text-break"></span>
+                </h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="tagInput">Tags</label>
+                <div class="form-control tag-editor" id="tagEditor">
+                    <input type="text" id="tagInput" class="tag-editor-input" maxlength="40" autocomplete="off"
+                           placeholder="Add a tag, e.g. test" aria-describedby="tagInputHelp">
+                </div>
+                <div class="form-text" id="tagInputHelp">Press Enter or type a comma to add a tag. Use the Tags menu above the table to show only, or hide, the workflows with a tag.</div>
+                <div class="text-danger small mt-2 d-none" id="tagError" role="alert"></div>
+                <div class="mt-3 d-none" id="tagSuggestionsWrap">
+                    <div class="small text-muted mb-1">Tags in the library</div>
+                    <div class="tag-suggestions" id="tagSuggestions"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveTagsBtn">Save tags</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="{{ url_for('static', filename='js/db_delete.js') }}"></script>
+<script src="{{ url_for('static', filename='js/library_tags.js') }}"></script>
 {% endblock %}

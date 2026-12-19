@@ -92,6 +92,9 @@ f-string stops the run with an error.
 6. **Quick Save**, and **Prepare Run** to open the **Execution** page. Neither starts the
    workflow.
 
+The **Tags** box in **Save As** takes comma-separated [tags](library.md#tags), which group
+workflows in the Library. It starts with the tags of the workflow being copied.
+
 Ticking **Register this workflow** in **Save As** adds it to the toolbox's **Workflows** group,
 so other workflows can use it as a single step. Inside, it reads only the values entered in the
 step and the ones it sets itself. The variables it sets and the values its steps save come back for

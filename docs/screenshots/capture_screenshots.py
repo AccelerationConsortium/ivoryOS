@@ -923,15 +923,37 @@ def data(cap):
 def library(cap):
     """users/library.md"""
     page = cap.page
-    cap.go("/library/")
+    # error_demo only shows a failing step being retried: a test, which the second shot hides
+    for name, tags in ((WORKFLOW, ["screening"]), ("error_demo", ["test"])):
+        page.request.put(f"{cap.base}/library/{name}/tags", data={"tags": tags})
+    cap.go("/library/?tag=")
     row = page.locator("tbody tr").last  # the card goes under the table, so the last row
     cap.shot("library", [
-        # right of the page description, its arrow over the rule above the buttons
-        Note("button:has-text('Deck:')", 1, "Deck filter", side="t", gap=20, dx=407, link="dot"),
+        # right of the page description, its link over the rule above the buttons
+        Note(["button:has-text('Deck:')", "#tagFilterDropdown"], 1, "Filters", "By deck and by tag", side="t",
+             gap=20, dx=292, link="dot"),
         Note("input[placeholder^='Search']", 2, "Search", side="t", gap=20),
-        Note(row.locator("a, button", has_text="Open"), 3, "Open", "Loads it into the designer", side="b",
+        Note([row.locator(".tag-edit-btn"), row.locator(".workflow-tags")], 3, "Tags",
+             "The tag button adds or removes them", side="b", gap=30),
+        Note(row.locator("a, button", has_text="Open"), 4, "Open", "Loads it into the designer", side="b",
              gap=30),
     ], height=560)
+
+    # hide the test workflows, then open the Tags menu over the bar that says what is hidden
+    cap.go("/library/?tag=&hide_tag=test")
+    page.locator("#tagFilterDropdown").click()
+    menu = page.locator(".tag-filter-menu")
+    menu.wait_for()
+    page.wait_for_timeout(400)
+    cap.shot("library-tags", [
+        Note(menu.locator(".tag-filter-row", has_text="screening").locator(".tag-filter-btn", has_text="Only"),
+             1, "Only", "Lists just the workflows with it", side="r", gap=100, dy=-30),
+        Note(menu.locator(".tag-filter-hide.is-on"), 2, "Hide", "Leaves them out", side="r", gap=40, dy=30),
+        Note("#tagFilterSummary .tag-chip.is-hidden", 3, "Hidden tag", "Kept for your next visit", side="b",
+             gap=40, dx=-20),
+    ], height=560)
+    page.keyboard.press("Escape")
+    cap.go("/library/?tag=")  # the scenes after this one see the whole library again
 
 
 def home(cap):

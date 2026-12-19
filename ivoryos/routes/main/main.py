@@ -82,7 +82,8 @@ def customize_logo():
             file.save(filepath)
 
             # Save to database
-            current_user.settings = {"logo_filename": filename, "logo_mode": mode}
+            # a new dict, keeping the user's other settings (such as the library's tag filter)
+            current_user.settings = {**(current_user.settings or {}), "logo_filename": filename, "logo_mode": mode}
             # current_user.logo_mode = mode
             db.session.commit()
 

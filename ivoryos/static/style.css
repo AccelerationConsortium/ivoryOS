@@ -844,6 +844,225 @@ hr.vertical {
     opacity: 0.5;
 }
 
+/* Library tags: a tag keeps one of six soft colours (tag_colour() in ivoryos/script/tags.py) */
+.tag-chip {
+    --tag-bg: #e0f5f3;
+    --tag-fg: #2f6b72;
+    --tag-border: #b9e3de;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.05rem 0.55rem;
+    border: 1px solid var(--tag-border);
+    border-radius: 999px;
+    background-color: var(--tag-bg);
+    color: var(--tag-fg);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    text-decoration: none;
+}
+.tag-c1 { --tag-bg: #e6eefb; --tag-fg: #2d5a9b; --tag-border: #c7d8f3; }
+.tag-c2 { --tag-bg: #efe9fb; --tag-fg: #5a45a0; --tag-border: #d9cdf2; }
+.tag-c3 { --tag-bg: #fcf1dc; --tag-fg: #855708; --tag-border: #f0d9a8; }
+.tag-c4 { --tag-bg: #fce8ec; --tag-fg: #a03a51; --tag-border: #f2c7d1; }
+.tag-c5 { --tag-bg: #e6f4e4; --tag-fg: #3b6f35; --tag-border: #c6e3c1; }
+a.tag-chip:hover, button.tag-chip:hover {
+    border-color: var(--tag-fg);
+    color: var(--tag-fg);
+}
+button.tag-chip {
+    cursor: pointer;
+}
+.tag-chip.is-hidden {
+    border-style: dashed;
+}
+.tag-chip-remove {
+    display: inline-flex;
+    align-items: center;
+    margin-right: -0.3rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    opacity: 0.6;
+    font-size: 0.95rem;
+    line-height: 1;
+    text-decoration: none;
+}
+.tag-chip-remove:hover, .tag-chip-remove:focus-visible {
+    opacity: 1;
+    color: inherit;
+}
+
+/* the chips under a workflow's name, and the faint button beside it that edits them: a long
+   name wraps in its own box, so the button stays beside it */
+.workflow-name-cell {
+    min-width: 12rem;
+}
+.workflow-name-line {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+}
+.workflow-name-line > a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.workflow-name-line > .bi, .workflow-name-line > .tag-edit-btn {
+    flex: none;
+}
+.workflow-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.3rem;
+}
+.tag-edit-btn {
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: #6c8c91;
+    opacity: 0.45;
+    font-size: 0.85rem;
+    vertical-align: baseline;
+    transition: opacity 0.15s ease-in-out;
+}
+tr:hover .tag-edit-btn, .tag-edit-btn:focus-visible {
+    opacity: 1;
+}
+.tag-edit-btn:hover {
+    color: var(--brand-primary);
+    background-color: var(--brand-primary-light);
+}
+
+/* the Tags menu over the library table */
+.tag-filter-menu {
+    min-width: 340px;
+    overflow: hidden;
+}
+.tag-filter-head {
+    padding: 0.6rem 1rem 0.35rem;
+    color: #6c757d;
+    font-size: 0.8rem;
+}
+.tag-filter-list {
+    max-height: 320px;
+    overflow-y: auto;
+    padding-bottom: 0.35rem;
+}
+.tag-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 1rem;
+}
+.tag-filter-row:hover {
+    background-color: #f5fafa;
+}
+.tag-filter-count {
+    color: #6c757d;
+    font-size: 0.75rem;
+}
+.tag-filter-actions {
+    display: flex;
+    gap: 0.3rem;
+    margin-left: auto;
+}
+.tag-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.1rem 0.55rem;
+    border: 1px solid var(--brand-primary-light);
+    border-radius: 999px;
+    color: #5d7d82;
+    font-size: 0.75rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.tag-filter-btn:hover {
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+}
+.tag-filter-btn.is-on {
+    border-color: var(--brand-primary);
+    background-color: var(--brand-primary);
+    color: #fff;
+}
+.tag-filter-btn.tag-filter-hide.is-on {
+    border-color: #6c757d;
+    background-color: #6c757d;
+}
+.tag-filter-foot {
+    padding: 0.5rem 1rem;
+    border-top: 1px solid var(--brand-primary-light);
+    font-size: 0.8rem;
+}
+.tag-filter-foot a, .tag-filter-clear {
+    color: var(--brand-primary);
+    text-decoration: none;
+}
+.tag-filter-foot a:hover, .tag-filter-clear:hover {
+    text-decoration: underline;
+}
+.tag-filter-empty {
+    max-width: 280px;
+    padding: 0.75rem 1rem;
+    color: #6c757d;
+    font-size: 0.85rem;
+}
+
+/* the active tag filter, spelled out above the table since it is kept between visits */
+.tag-filter-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--brand-primary-light);
+    border-radius: 8px;
+    background-color: #f7fbfb;
+}
+.tag-filter-label {
+    color: #6c757d;
+    font-size: 0.85rem;
+}
+.tag-filter-clear {
+    margin-left: auto;
+    font-size: 0.85rem;
+}
+
+/* the tag editor: chips and the box to type the next one in, as one field */
+.tag-editor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.6rem;
+    cursor: text;
+}
+.tag-editor:focus-within {
+    border-color: var(--brand-primary) !important;
+    box-shadow: 0 0 0 0.25rem rgba(56, 116, 129, 0.15) !important;
+}
+.tag-editor-input {
+    flex: 1 1 8rem;
+    min-width: 8rem;
+    padding: 0.1rem 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 0.9rem;
+}
+.tag-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
 
 
 
